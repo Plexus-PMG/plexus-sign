@@ -1,0 +1,248 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex, nofollow">
+<title>Sign — Plexus Management Group</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Caveat:wght@500&display=swap" rel="stylesheet">
+<style>
+  :root { --bg:#f3f5f8; --card:#fff; --ink:#172033; --muted:#5b6578; --line:#d9dee7; --brand:#1f3a5f; --brand-ink:#fff; --ok:#1f7a4d; --err:#b3261e; --pad:#fbfcfe; }
+  @media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) { --bg:#0f141c; --card:#171e29; --ink:#e8edf5; --muted:#9aa6ba; --line:#2a3443; --brand:#6ea0e0; --brand-ink:#0b1320; --pad:#0f141c; } }
+  * { box-sizing: border-box; }
+  html, body { margin:0; background:var(--bg); color:var(--ink); font: 16px/1.5 -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; -webkit-text-size-adjust: 100%; }
+  header { background:var(--brand); color:var(--brand-ink); padding: 14px 16px; }
+  header .wrap { display:flex; align-items:baseline; justify-content:space-between; gap:12px; }
+  header b { font-size:17px; letter-spacing:.2px; }
+  header small { opacity:.85; font-size:12px; }
+  .wrap { max-width: 760px; margin: 0 auto; padding: 0 16px; }
+  main .wrap { padding-top: 16px; padding-bottom: 48px; }
+  .card { background:var(--card); border:1px solid var(--line); border-radius:12px; padding: 18px 16px; margin-bottom: 14px; }
+  h1,h2,h3 { margin:0 0 10px; line-height:1.25; }
+  h2 { font-size:17px; }
+  .muted { color:var(--muted); }
+  .steps { display:flex; gap:10px; flex-wrap:wrap; margin-top:8px; font-size:14px; color:var(--muted); }
+  .steps span { background:var(--bg); border:1px solid var(--line); border-radius:999px; padding:3px 10px; }
+  article.doc { font-family: Georgia, "Times New Roman", serif; font-size: 15.5px; line-height: 1.6; }
+  article.doc h1 { font-size: 16px; text-align:center; letter-spacing:.3px; margin: 4px 0 14px; }
+  article.doc h2 { font-size: 14px; text-align:center; letter-spacing:2px; margin: 18px 0 8px; }
+  article.doc p { margin: 0 0 12px; text-align: left; }
+  article.doc .sigblock { border-top:1px solid var(--line); margin-top: 16px; padding-top: 12px; font-size: 14px; }
+  article.doc .presigned { color:var(--ok); font-style: italic; }
+  label { display:block; font-size:13px; color:var(--muted); margin: 12px 0 4px; }
+  input[type=text] { width:100%; font: inherit; padding: 11px 12px; border:1px solid var(--line); border-radius:8px; background:var(--pad); color:var(--ink); }
+  input[type=text]:focus { outline: 2px solid var(--brand); border-color: transparent; }
+  .tabs { display:flex; gap:6px; margin: 6px 0 10px; }
+  .tabs button { font: inherit; font-size:14px; padding: 7px 14px; border-radius:999px; border:1px solid var(--line); background:var(--card); color:var(--ink); cursor:pointer; }
+  .tabs button[aria-selected=true] { background:var(--brand); color:var(--brand-ink); border-color:var(--brand); }
+  .padwrap { position:relative; border:1px dashed var(--line); border-radius:10px; background:var(--pad); overflow:hidden; }
+  canvas#pad { display:block; width:100%; height:190px; touch-action:none; }
+  .padwrap .hint { position:absolute; left:16px; right:16px; bottom:38px; border-bottom:1px solid var(--line); pointer-events:none; }
+  .padwrap .hint small { position:absolute; left:0; bottom:-20px; color:var(--muted); font-size:12px; }
+  .padwrap .x { position:absolute; left:16px; bottom:32px; color:var(--muted); font-size:22px; pointer-events:none; }
+  .padtools { display:flex; justify-content:space-between; align-items:center; margin-top:8px; font-size:13px; }
+  .linkbtn { font: inherit; font-size:14px; background:none; border:0; color:var(--brand); cursor:pointer; padding:6px 0; }
+  #typedPreview { height:110px; display:flex; align-items:center; justify-content:center; font-family: "Caveat", cursive; font-size: 52px; color:var(--ink); background:var(--pad); border:1px dashed var(--line); border-radius:10px; margin-top:8px; overflow:hidden; white-space:nowrap; }
+  .consent { display:flex; gap:10px; align-items:flex-start; margin: 16px 0 8px; font-size:14px; }
+  .consent input { width:20px; height:20px; margin-top:2px; flex:none; }
+  button.primary { width:100%; font: inherit; font-size:17px; font-weight:600; padding: 14px; border:0; border-radius:10px; background:var(--brand); color:var(--brand-ink); cursor:pointer; margin-top: 10px; }
+  button.primary:disabled { opacity:.45; cursor:not-allowed; }
+  button.secondary { width:100%; font: inherit; font-size:16px; padding: 12px; border:1px solid var(--brand); border-radius:10px; background:transparent; color:var(--brand); cursor:pointer; margin-top: 10px; }
+  .fine { font-size:12.5px; color:var(--muted); margin-top:10px; }
+  .status { padding: 10px 12px; border-radius:8px; font-size:14px; margin-top:10px; display:none; }
+  .status.err { display:block; background:#fdecea; color:var(--err); border:1px solid #f5c2bd; }
+  .ok-badge { width:56px; height:56px; border-radius:50%; background:var(--ok); color:#fff; display:flex; align-items:center; justify-content:center; font-size:30px; margin-bottom:12px; }
+  footer { text-align:center; font-size:12px; color:var(--muted); padding: 0 16px 32px; }
+  .hidden { display:none !important; }
+</style>
+</head>
+<body>
+<header><div class="wrap"><b id="brand">Plexus Management Group</b><small>Secure e-signature</small></div></header>
+<main><div class="wrap">
+
+  <section id="loading" class="card"><p class="muted" style="margin:0">Loading your document…</p></section>
+
+  <section id="error" class="card hidden">
+    <h2>This link can't be opened</h2>
+    <p id="errorText" class="muted"></p>
+    <p class="fine">If you believe this is a mistake, contact the person who sent you the link.</p>
+  </section>
+
+  <div id="flow" class="hidden">
+    <section class="card">
+      <h2 id="greeting"></h2>
+      <p class="muted" style="margin:0" id="intro"></p>
+      <p id="note" class="hidden" style="margin:10px 0 0; font-style:italic"></p>
+      <div class="steps"><span>1 · Read</span><span>2 · Your details</span><span>3 · Sign</span></div>
+    </section>
+
+    <section class="card"><article class="doc" id="docBody"></article></section>
+
+    <section class="card">
+      <h2>Your details</h2>
+      <label for="fName">Full name <span class="muted">(as it will appear on the agreement)</span></label>
+      <input type="text" id="fName" autocomplete="name" maxlength="120">
+      <label for="fCompany">Company <span class="muted">(if any)</span></label>
+      <input type="text" id="fCompany" autocomplete="organization" maxlength="120">
+      <label for="fTitle">Title <span class="muted">(if any)</span></label>
+      <input type="text" id="fTitle" autocomplete="organization-title" maxlength="120">
+    </section>
+
+    <section class="card">
+      <h2>Your signature</h2>
+      <div class="tabs" role="tablist">
+        <button role="tab" id="tabDraw" aria-selected="true">Draw</button>
+        <button role="tab" id="tabType" aria-selected="false">Type</button>
+      </div>
+      <div id="drawPanel">
+        <div class="padwrap"><canvas id="pad"></canvas><span class="x">×</span><div class="hint"><small>Sign above with your finger or mouse</small></div></div>
+        <div class="padtools"><span class="muted" id="padState">No signature yet</span><button class="linkbtn" id="clearPad" type="button">Clear</button></div>
+      </div>
+      <div id="typePanel" class="hidden">
+        <label for="fTyped">Type your name</label>
+        <input type="text" id="fTyped" maxlength="60" autocomplete="off">
+        <div id="typedPreview"></div>
+      </div>
+
+      <label class="consent"><input type="checkbox" id="consent"><span>I agree to conduct this transaction electronically. I have read the agreement above, and I adopt the signature I have provided as my legally binding electronic signature. The Effective Date is the date I sign.</span></label>
+      <button class="primary" id="signBtn" disabled>Adopt and sign</button>
+      <div class="status" id="signStatus"></div>
+      <p class="fine">Plexus Management Group, LLC has already signed. When you tap <b>Adopt and sign</b>, the agreement is complete and a signed copy with a signature certificate is emailed to <span id="emailEcho"></span>.</p>
+    </section>
+  </div>
+
+  <section id="done" class="card hidden">
+    <div class="ok-badge">✓</div>
+    <h2>Signed — thank you</h2>
+    <p class="muted" id="doneText"></p>
+    <button class="secondary" id="dlBtn">Download your signed copy</button>
+    <p class="fine" id="dlNote"></p>
+  </section>
+
+</div></main>
+<footer>Plexus Management Group e-sign · This page does not collect any protected health information.</footer>
+
+<script src="https://www.gstatic.com/firebasejs/10.12.0/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore-compat.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/pdf-lib/1.17.1/pdf-lib.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/signature_pad/4.1.7/signature_pad.umd.min.js"></script>
+<script type="module">
+import { stampNda } from "./stamp.mjs";
+
+// Same Firebase project as the Plexus pay tracker. Access is governed by firestore.rules (nda_requests): an
+// unauthenticated GET/UPDATE is allowed only on a live, pending request addressed by its 128-bit token.
+firebase.initializeApp({
+  apiKey: "AIzaSyAuDGlAjx97BS77ROOuSEAMWL4KCOoGqtw", authDomain: "plexus-tracker.firebaseapp.com", projectId: "plexus-tracker",
+  storageBucket: "plexus-tracker.firebasestorage.app", messagingSenderId: "964881831375", appId: "1:964881831375:web:85d77a36f9a31875da6eba",
+});
+const db = firebase.firestore();
+const $ = id => document.getElementById(id);
+const show = (id, on = true) => $(id).classList.toggle("hidden", !on);
+const fail = (msg) => { show("loading", false); show("flow", false); show("error"); $("errorText").textContent = msg; };
+
+const token = new URLSearchParams(location.search).get("t") || "";
+if (!/^[0-9a-f]{32}$/.test(token)) { fail("The link is incomplete. Open the exact link from your email."); throw new Error("no token"); }
+const ref = db.collection("nda_requests").doc(token);
+let req;
+try {
+  const snap = await ref.get();
+  if (!snap.exists) throw new Error("missing");
+  req = snap.data();
+} catch (e) {
+  fail("This link has already been used or has expired. Each signing link works once, for 30 days.");
+  throw e;
+}
+
+// ---- render ----
+const first = (req.signerName || "").trim().split(/\s+/)[0] || "there";
+$("greeting").textContent = `Hi ${first},`;
+$("intro").textContent = `${req.senderName} has sent you the ${req.entityName} ${req.docTitle} to review and sign.`;
+if (req.note) { $("note").textContent = req.note; show("note"); }
+$("docBody").innerHTML = req.html;
+$("fName").value = req.signerName || "";
+$("emailEcho").textContent = req.signerEmail;
+show("loading", false); show("flow");
+
+// ---- signature capture ----
+const canvas = $("pad");
+const pad = new SignaturePad(canvas, { minWidth: 1.1, maxWidth: 2.6, penColor: "#101a4a", backgroundColor: "rgba(0,0,0,0)" });
+function resizePad() {
+  const ratio = Math.max(window.devicePixelRatio || 1, 1);
+  const data = pad.toData();
+  canvas.width = canvas.offsetWidth * ratio; canvas.height = canvas.offsetHeight * ratio;
+  canvas.getContext("2d").scale(ratio, ratio);
+  pad.clear(); if (data.length) pad.fromData(data);
+}
+window.addEventListener("resize", resizePad); resizePad();
+let method = "drawn";
+pad.addEventListener("endStroke", () => { $("padState").textContent = "Signature captured"; update(); });
+$("clearPad").onclick = () => { pad.clear(); $("padState").textContent = "No signature yet"; update(); };
+$("tabDraw").onclick = () => setTab("drawn"); $("tabType").onclick = () => setTab("typed");
+function setTab(m) { method = m; $("tabDraw").setAttribute("aria-selected", m === "drawn"); $("tabType").setAttribute("aria-selected", m === "typed");
+  show("drawPanel", m === "drawn"); show("typePanel", m === "typed"); if (m === "drawn") resizePad(); update(); }
+$("fTyped").addEventListener("input", () => { $("typedPreview").textContent = $("fTyped").value; update(); });
+$("fName").addEventListener("input", () => { if (!$("fTyped").value || $("fTyped").dataset.auto !== "0") { $("fTyped").value = $("fName").value; $("typedPreview").textContent = $("fName").value; } update(); });
+$("fTyped").addEventListener("change", () => { $("fTyped").dataset.auto = "0"; });
+$("fTyped").value = $("fName").value; $("typedPreview").textContent = $("fName").value;
+$("consent").addEventListener("change", update);
+const hasSig = () => method === "drawn" ? !pad.isEmpty() : $("fTyped").value.trim().length >= 2;
+function update() { $("signBtn").disabled = !($("fName").value.trim().length >= 2 && hasSig() && $("consent").checked); }
+
+// crop a canvas to its inked bounding box (+padding) and return a PNG data URL with a transparent background
+function trimToPng(src) {
+  const ctx = src.getContext("2d"), { width: W, height: H } = src;
+  const d = ctx.getImageData(0, 0, W, H).data;
+  let x0 = W, y0 = H, x1 = -1, y1 = -1;
+  for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) if (d[(y * W + x) * 4 + 3] > 8) { if (x < x0) x0 = x; if (x > x1) x1 = x; if (y < y0) y0 = y; if (y > y1) y1 = y; }
+  if (x1 < 0) return null;
+  const p = 10, out = document.createElement("canvas");
+  out.width = x1 - x0 + 1 + 2 * p; out.height = y1 - y0 + 1 + 2 * p;
+  out.getContext("2d").drawImage(src, x0 - p, y0 - p, out.width, out.height, 0, 0, out.width, out.height);
+  return out.toDataURL("image/png");
+}
+async function signaturePng() {
+  if (method === "drawn") return trimToPng(canvas);
+  await document.fonts.load('500 120px "Caveat"');
+  const c = document.createElement("canvas"); c.width = 1400; c.height = 320;
+  const ctx = c.getContext("2d"); ctx.font = '500 120px "Caveat", cursive'; ctx.fillStyle = "#101a4a"; ctx.textBaseline = "alphabetic";
+  let text = $("fTyped").value.trim(); while (ctx.measureText(text).width > 1340 && text.length > 1) text = text.slice(0, -1);
+  ctx.fillText(text, 30, 210);
+  return trimToPng(c);
+}
+
+// ---- sign ----
+$("signBtn").onclick = async () => {
+  const btn = $("signBtn"), st = $("signStatus");
+  btn.disabled = true; btn.textContent = "Signing…"; st.className = "status";
+  try {
+    const signature = await signaturePng();
+    if (!signature) throw new Error("Please provide a signature first.");
+    if (signature.length > 390000) throw new Error("That signature image is too large — tap Clear and sign again with a simpler stroke.");
+    const values = { signerName: $("fName").value.trim().replace(/\s+/g, " "), company: $("fCompany").value.trim(), title: $("fTitle").value.trim() };
+    const userAgent = navigator.userAgent.slice(0, 600);
+    await ref.update({ status: "signed", signedAt: firebase.firestore.FieldValue.serverTimestamp(), signature, sigMethod: method,
+      signerName: values.signerName, company: values.company, title: values.title, consent: true, userAgent });
+    const signedAt = new Date();
+    show("flow", false); show("done"); window.scrollTo({ top: 0, behavior: "smooth" });
+    $("doneText").textContent = `Your signed ${req.docTitle} with ${req.entityName} will be emailed to ${req.signerEmail} shortly, with a signature certificate attached.`;
+    // instant copy, built here from the same template and stamping code the server uses
+    try {
+      const b64 = s => Uint8Array.from(atob(s), c => c.charCodeAt(0));
+      const bytes = await stampNda(PDFLib, { templateBytes: b64(req.templateB64), fields: req.fields, sigPng: b64(signature.split(",")[1]),
+        values: { name: values.signerName, company: values.company, title: values.title, signedAt },
+        audit: { requestId: token, signerEmail: req.signerEmail, method, userAgent, createdAt: req.createdAt.toDate(), templateSha256: req.templateSha256, docTitle: req.docTitle, entityName: req.entityName } });
+      const url = URL.createObjectURL(new Blob([bytes], { type: "application/pdf" }));
+      $("dlBtn").onclick = () => { const a = document.createElement("a"); a.href = url; a.download = `${req.shortTitle} - ${values.signerName}.pdf`; a.target = "_blank"; document.body.appendChild(a); a.click(); a.remove(); };
+      $("dlNote").textContent = "The emailed copy is the filed original; this download is the same document, generated on your device.";
+    } catch (e) { $("dlBtn").classList.add("hidden"); $("dlNote").textContent = "Your copy will arrive by email."; console.warn("local PDF build failed", e); }
+  } catch (e) {
+    const denied = /permission|insufficient/i.test(String(e && e.message));
+    st.textContent = denied ? "This link is no longer valid (already used or expired). Contact the sender for a new one." : (e.message || "Something went wrong. Please try again.");
+    st.className = "status err"; btn.textContent = "Adopt and sign"; update();
+  }
+};
+</script>
+</body>
+</html>
