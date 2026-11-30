@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="robots" content="noindex, nofollow">
-<title>Sign — Plexus Management Group</title>
+<title>Plexus Sign</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Caveat:wght@500&display=swap" rel="stylesheet">
@@ -59,7 +59,7 @@
 </style>
 </head>
 <body>
-<header><div class="wrap"><b id="brand">Plexus Management Group</b><small>Secure e-signature</small></div></header>
+<header><div class="wrap"><b id="brand">Plexus Sign</b><small>Secure e-signature</small></div></header>
 <main><div class="wrap">
 
   <section id="loading" class="card"><p class="muted" style="margin:0">Loading your document…</p></section>
@@ -82,12 +82,13 @@
 
     <section class="card">
       <h2>Your details</h2>
-      <label for="fName">Full name <span class="muted">(as it will appear on the agreement)</span></label>
-      <input type="text" id="fName" autocomplete="name" maxlength="120">
-      <label for="fCompany">Company <span class="muted">(if any)</span></label>
+      <div id="nameRow"><label for="fName">Full name <span class="muted">(as it will appear on the agreement)</span></label>
+      <input type="text" id="fName" autocomplete="name" maxlength="120"></div>
+      <p id="nameFixed" class="hidden" style="margin:0 0 4px"></p>
+      <label for="fCompany"><span id="companyLabel">Company</span> <span class="muted" id="companyHint">(if any)</span></label>
       <input type="text" id="fCompany" autocomplete="organization" maxlength="120">
-      <label for="fTitle">Title <span class="muted">(if any)</span></label>
-      <input type="text" id="fTitle" autocomplete="organization-title" maxlength="120">
+      <div id="titleRow"><label for="fTitle">Title <span class="muted">(if any)</span></label>
+      <input type="text" id="fTitle" autocomplete="organization-title" maxlength="120"></div>
     </section>
 
     <section class="card">
@@ -106,10 +107,10 @@
         <div id="typedPreview"></div>
       </div>
 
-      <label class="consent"><input type="checkbox" id="consent"><span>I agree to conduct this transaction electronically. I have read the agreement above, and I adopt the signature I have provided as my legally binding electronic signature. The Effective Date is the date I sign.</span></label>
+      <label class="consent"><input type="checkbox" id="consent"><span id="consentText">I agree to conduct this transaction electronically. I have read the agreement above, and I adopt the signature I have provided as my legally binding electronic signature. The Effective Date is the date I sign.</span></label>
       <button class="primary" id="signBtn" disabled>Adopt and sign</button>
       <div class="status" id="signStatus"></div>
-      <p class="fine">Plexus Management Group, LLC has already signed. When you tap <b>Adopt and sign</b>, the agreement is complete and a signed copy with a signature certificate is emailed to <span id="emailEcho"></span>.</p>
+      <p class="fine"><span id="entityEcho">Plexus Management Group, LLC</span> has already signed. When you tap <b>Adopt and sign</b>, the agreement is complete and a signed copy with a signature certificate is emailed to <span id="emailEcho"></span>.</p>
     </section>
   </div>
 
@@ -122,7 +123,7 @@
   </section>
 
 </div></main>
-<footer>Plexus Management Group e-sign · This page does not collect any protected health information.</footer>
+<footer>Plexus Sign · Plexus Management Group · This page does not collect any protected health information.</footer>
 
 <script src="https://www.gstatic.com/firebasejs/10.12.0/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore-compat.js"></script>
@@ -163,6 +164,18 @@ if (req.note) { $("note").textContent = req.note; show("note"); }
 $("docBody").innerHTML = req.html;
 $("fName").value = req.signerName || "";
 $("emailEcho").textContent = req.signerEmail;
+$("entityEcho").textContent = req.entityName;
+// Per-document form options (request.ui, set from the document's spec): a contract with the signer's name already
+// printed fixes the name; the "company" field can be relabelled (e.g. an address for notices) and made required.
+const ui = req.ui || {};
+if (ui.hideName) { show("nameRow", false); $("nameFixed").textContent = "Signing as " + req.signerName; show("nameFixed"); }
+if (ui.hideTitle) show("titleRow", false);
+if (ui.companyLabel) $("companyLabel").textContent = ui.companyLabel;
+if (ui.companyHint != null) $("companyHint").textContent = ui.companyHint;
+if (ui.companyMax) $("fCompany").maxLength = ui.companyMax;
+if (ui.companyLabel) $("fCompany").autocomplete = "street-address";
+if (ui.consentText) $("consentText").textContent = ui.consentText;
+$("fCompany").addEventListener("input", () => update());
 show("loading", false); show("flow");
 
 // ---- signature capture ----
@@ -188,7 +201,7 @@ $("fTyped").addEventListener("change", () => { $("fTyped").dataset.auto = "0"; }
 $("fTyped").value = $("fName").value; $("typedPreview").textContent = $("fName").value;
 $("consent").addEventListener("change", update);
 const hasSig = () => method === "drawn" ? !pad.isEmpty() : $("fTyped").value.trim().length >= 2;
-function update() { $("signBtn").disabled = !($("fName").value.trim().length >= 2 && hasSig() && $("consent").checked); }
+function update() { $("signBtn").disabled = !($("fName").value.trim().length >= 2 && hasSig() && $("consent").checked && (!ui.companyRequired || $("fCompany").value.trim().length >= 8)); }
 
 // crop a canvas to its inked bounding box (+padding) and return a PNG data URL with a transparent background
 function trimToPng(src) {

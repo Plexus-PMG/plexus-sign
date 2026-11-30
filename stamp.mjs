@@ -33,7 +33,7 @@ function wrap(font, text, size, maxW) {
 /**
  * @param PDFLib        the pdf-lib namespace ({ PDFDocument, StandardFonts, rgb })
  * @param templateBytes Uint8Array of the unsigned template (Plexus side already signed)
- * @param fields        { page, fields: { sig|name|company|title|date: { x0, x1, lineY_pdf } } } (pdf-lib coords, origin bottom-left)
+ * @param fields        { page, fields: { sig, and any of name|company|title|date: { x0, x1, lineY_pdf, line2? } }, labels?, counterparty?, retainedBy? } (pdf-lib coords, origin bottom-left)
  * @param sigPng        Uint8Array PNG of the signer's signature (transparent background)
  * @param values        { name, company, title, signedAt (Date) }
  * @param audit         { requestId, signerEmail, method ("drawn"|"typed"), userAgent, createdAt (Date), templateSha256, docTitle, entityName }
@@ -56,9 +56,21 @@ export async function stampNda(PDFLib, { templateBytes, fields, sigPng, values, 
   const w = img.width * scale, h = img.height * scale;
   page.drawImage(img, { x: F.sig.x0 + SIG_PAD_X, y: F.sig.lineY_pdf + 1.5, width: w, height: h });
 
+  // A document may omit a field (e.g. the name is already printed) — then nothing is drawn for it. A field may carry
+  // `line2: { x0, x1, lineY_pdf }`: text too wide for the first rule wraps onto the second (a two-line address).
   const put = (key, text) => {
-    if (!text) return;
-    page.drawText(String(text), { x: F[key].x0 + SIG_PAD_X, y: F[key].lineY_pdf + 3, size: TEXT_SIZE, font: times, color: black });
+    if (!text || !F[key]) return;
+    const f = F[key], room = r => r.x1 - r.x0 - 2 * SIG_PAD_X;
+    let lines = [String(text)];
+    if (times.widthOfTextAtSize(lines[0], TEXT_SIZE) > room(f) && f.line2) {
+      const w = wrap(times, lines[0], TEXT_SIZE, room(f));
+      lines = [w[0], w.slice(1).join(" ")];
+    }
+    lines.forEach((t, i) => {
+      const r = i === 0 ? f : f.line2;
+      let size = TEXT_SIZE; while (size > 6 && times.widthOfTextAtSize(t, size) > room(r)) size -= 0.5;
+      page.drawText(t, { x: r.x0 + SIG_PAD_X, y: r.lineY_pdf + 3, size, font: times, color: black });
+    });
   };
   put("name", values.name);
   put("company", values.company);
@@ -79,7 +91,7 @@ export async function stampNda(PDFLib, { templateBytes, fields, sigPng, values, 
   cert.drawText(`${audit.entityName} — ${audit.docTitle}`, { x: 72, y, size: 10, font: helv, color: rgb(0.3, 0.3, 0.3) }); y -= 28;
   line("Signer", values.name);
   line("Email", audit.signerEmail);
-  if (values.company) line("Company", values.company);
+  if (values.company) line((fields.labels && fields.labels.company) || "Company", values.company);
   if (values.title) line("Title", values.title);
   line("Signed", `${fmtStampCT(values.signedAt)}  (${values.signedAt.toISOString()} UTC)`);
   line("Method", audit.method === "typed" ? "Typed signature adopted by the signer" : "Signature drawn by the signer on a touch screen or with a pointer");
@@ -88,14 +100,14 @@ export async function stampNda(PDFLib, { templateBytes, fields, sigPng, values, 
   line("Request ID", audit.requestId);
   line("Signer device", audit.userAgent || "(not recorded)");
   line("Template", `SHA-256 ${audit.templateSha256}`);
-  line("Counterparty", `${audit.entityName}, signed in advance by Neil Sutaria, MD, Managing Member`);
+  line("Counterparty", fields.counterparty || `${audit.entityName}, signed in advance by Neil Sutaria, MD, Managing Member`);
   y -= 8;
-  for (const l of wrap(helv, "This certificate is part of the signed document. The request record, the signature image and the timestamps above are retained by Plexus Management Group, LLC. Signatures were executed electronically in accordance with the Texas Uniform Electronic Transactions Act and the federal ESIGN Act.", 9, 612 - 144)) {
+  for (const l of wrap(helv, `This certificate is part of the signed document. The request record, the signature image and the timestamps above are retained by ${fields.retainedBy || "Plexus Management Group, LLC"}.` + " Signatures were executed electronically in accordance with the Texas Uniform Electronic Transactions Act and the federal ESIGN Act.", 9, 612 - 144)) {
     cert.drawText(l, { x: 72, y, size: 9, font: helv, color: rgb(0.3, 0.3, 0.3) }); y -= 13;
   }
 
   pdf.setTitle(`${audit.docTitle} — ${values.name}`);
-  pdf.setProducer("Plexus Management Group e-sign");
+  pdf.setProducer("Plexus Sign");
   pdf.setModificationDate(values.signedAt);
   return await pdf.save();
 }
