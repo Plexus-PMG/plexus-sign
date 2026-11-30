@@ -124,7 +124,7 @@ firebase.initializeApp({
 });
 const OWNER_UIDS = ["plexusOwnerNeil"];
 const SIGN_URL = "https://sign.plexusmanagement.health/";
-const LINK_DAYS = 30, EXPIRY_WARN_DAYS = 5, STALE_RUN_MIN = 45;
+const LINK_DAYS = 30, EXPIRY_WARN_DAYS = 5, STALE_RUN_HOURS = 12;
 const auth = firebase.auth(), db = firebase.firestore();
 const $ = id => document.getElementById(id);
 const show = (id, on = true) => $(id).classList.toggle("hidden", !on);
@@ -184,18 +184,18 @@ function state(r) {
 
 function render() {
   // banner: is the pipeline alive, can Plexus mail send
-  const b = $("banner"), last = meta && toDate(meta.lastRunAt), age = last ? (Date.now() - last) / 60000 : null;
+  const b = $("banner"), last = meta && toDate(meta.lastRunAt), age = last ? (Date.now() - last) / 3600e3 : null;
   const msgs = [];
   if (!meta) msgs.push(["err", "The filing job has not reported in yet. Signed documents may not be filed."]);
   else {
-    if (age > STALE_RUN_MIN) msgs.push(["err", `The filing job last ran ${fmt(last)}. It should run every 10 minutes; signed documents may be waiting.`]);
+    if (age > STALE_RUN_HOURS) msgs.push(["err", `The filing job last ran ${fmt(last)}. It normally runs every few hours; signed documents may be waiting.`]);
     if (meta.failures) msgs.push(["err", `The last filing run had ${meta.failures} failure(s).`]);
     if (!meta.mailReady) msgs.push(["warn", "The Plexus mailbox cannot send right now. Links and signed copies have to go out by hand."]);
   }
   if (msgs.length) { b.className = "banner " + (msgs.some(m => m[0] === "err") ? "err" : "warn"); b.replaceChildren(...msgs.map(m => el("div", null, m[1]))); }
   else { b.className = "banner ok"; b.textContent = `Filing job last ran ${fmt(last)}. Plexus mailbox is sending.`; }
   $("dPlexus").disabled = !(meta && meta.mailReady);
-  $("dPlexusNote").textContent = meta && meta.mailReady ? "(within about 10 minutes)" : "(unavailable: the mailbox cannot send right now)";
+  $("dPlexusNote").textContent = meta && meta.mailReady ? "(on the next filing run, which can be a few hours)" : "(unavailable: the mailbox cannot send right now)";
   if ($("dPlexus").disabled) $("dHand").checked = true;
 
   // document picker
@@ -240,7 +240,7 @@ function row(r, s) {
       save(b, { status: "cancelled", cancelledAt: new Date() }); }, "danger");
   }
   if (r.pdfStored) act("Open signed PDF", b => openPdf(r, b));
-  else if (["signed", "filed", "completed"].includes(s.key)) acts.appendChild(el("span", "fine", s.key === "signed" ? "PDF is being filed (up to 10 minutes)." : "PDF is in the backups repository: " + (r.pdfPath || "")));
+  else if (["signed", "filed", "completed"].includes(s.key)) acts.appendChild(el("span", "fine", s.key === "signed" ? "PDF is filed on the next filing run (GitHub runs it every few hours)." : "PDF is in the backups repository: " + (r.pdfPath || "")));
   if (s.key === "filed") act("Mark copy sent", b => save(b, { status: "completed", emailedAt: new Date(), emailedVia: "by hand" }));
   if (acts.children.length) d.append(acts);
   return d;
@@ -295,7 +295,7 @@ $("nBtn").onclick = async () => {
       createdAt: now, expiresAt: new Date(now.getTime() + LINK_DAYS * 86400e3), requestedBy: "dashboard", linkSentAt: null, sendLink: $("dPlexus").checked && !$("dPlexus").disabled };
     await db.collection("nda_requests").doc(token).set(r);
     $("nLink").textContent = linkFor(token); $("nCopy").onclick = () => copy(linkFor(token), $("nCopy")); $("nMail").href = mailto({ id: token, ...r });
-    show("nResult"); st.textContent = r.sendLink ? "Created. The Plexus mailbox will email the link within about 10 minutes." : "Created. Send the link below to the signer."; st.className = "status ok";
+    show("nResult"); st.textContent = r.sendLink ? "Created. The Plexus mailbox will email the link on the next filing run, which can be a few hours." : "Created. Send the link below to the signer."; st.className = "status ok";
     if (!d.onlyFor) { $("nName").value = ""; $("nEmail").value = ""; } $("nNote").value = "";
     await load();
   } catch (e) { fail("Could not create the request: " + (e.code || e.message)); }
