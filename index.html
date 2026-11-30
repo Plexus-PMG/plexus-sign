@@ -110,7 +110,7 @@
       <label class="consent"><input type="checkbox" id="consent"><span id="consentText">I agree to conduct this transaction electronically. I have read the agreement above, and I adopt the signature I have provided as my legally binding electronic signature. The Effective Date is the date I sign.</span></label>
       <button class="primary" id="signBtn" disabled>Adopt and sign</button>
       <div class="status" id="signStatus"></div>
-      <p class="fine"><span id="entityEcho">Plexus Management Group, LLC</span> has already signed. When you tap <b>Adopt and sign</b>, the agreement is complete and a signed copy with a signature certificate is emailed to <span id="emailEcho"></span>.</p>
+      <p class="fine" id="signNote"><span id="entityEcho">Plexus Management Group, LLC</span> has already signed. When you tap <b>Adopt and sign</b>, the agreement is complete and a signed copy with a signature certificate is emailed to <span id="emailEcho"></span>.</p>
     </section>
   </div>
 
@@ -175,6 +175,7 @@ if (ui.companyHint != null) $("companyHint").textContent = ui.companyHint;
 if (ui.companyMax) $("fCompany").maxLength = ui.companyMax;
 if (ui.companyLabel) $("fCompany").autocomplete = "street-address";
 if (ui.consentText) $("consentText").textContent = ui.consentText;
+if (ui.signNote) $("signNote").textContent = ui.signNote;   // e.g. the other party countersigns afterwards — never claim it "has already signed"
 $("fCompany").addEventListener("input", () => update());
 show("loading", false); show("flow");
 
